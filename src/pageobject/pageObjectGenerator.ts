@@ -86,7 +86,7 @@ export function toPlaywrightExpression(loc: LocatorResult): string | null {
 }
 
 /** Choose the element's best locator, preferring ones proven to hit exactly the target. */
-function pickLocator(analysis: ElementAnalysis): { expression: string; loc: LocatorResult; verified: boolean } | null {
+export function pickLocator(analysis: ElementAnalysis): { expression: string; loc: LocatorResult; verified: boolean } | null {
   const candidates = analysis.locators
     .map((loc) => ({ loc, expression: toPlaywrightExpression(loc) }))
     .filter((c): c is { loc: LocatorResult; expression: string } => c.expression !== null);

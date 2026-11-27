@@ -208,6 +208,24 @@ export class PageLoader {
   }
 
   /**
+   * Traverse a page that someone else already opened (for example a tab of the
+   * user's own Chrome attached over CDP). Nothing is navigated, launched or closed.
+   */
+  async inspectPage(page: Page): Promise<LoadedPage & { getContext: (framePath?: string[]) => Page | Frame }> {
+    await waitForDomSettled(page);
+    const traversal = await this.traverseAllFrames(page);
+    return {
+      source: page.url(),
+      title: traversal.title,
+      nodes: traversal.nodes,
+      totalDomElements: traversal.totalElements,
+      shadowRootsPierced: traversal.shadowRootCount,
+      framesAnalyzed: traversal.frames.size,
+      getContext: (framePath?: string[]) => traversal.frames.get(frameKey(framePath)) ?? page,
+    };
+  }
+
+  /**
    * Run the traversal script in the main frame and then in every
    * (nested) iframe, tagging each node with the iframe path that leads to it.
    * Frames that can't be inspected (detached, navigated away) are skipped.

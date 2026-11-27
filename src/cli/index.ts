@@ -14,6 +14,8 @@ import { AgentInput, ElementAnalysis, PageAnalysis } from '../types';
 import { formatWithFrames } from '../util/frames';
 import { findWeakElements } from './ciGate';
 import type { PageObjectLanguage } from '../pageobject';
+import { McpServer } from '../mcp/server';
+import { CdpSession, DEFAULT_CDP_ENDPOINT } from '../mcp/cdpSession';
 
 /** Version from package.json, so `--version` can't drift from the published one */
 function packageVersion(): string {
@@ -249,5 +251,23 @@ function printResults(result: PageAnalysis, topN: number): void {
   console.log(table.toString());
   console.log('');
 }
+
+program
+  .command('mcp')
+  .description('Run an MCP server so an AI assistant can ask for verified locators from your open Chrome')
+  .option('--cdp <url>', 'DevTools endpoint of the Chrome to attach to', DEFAULT_CDP_ENDPOINT)
+  .option('--allow-remote-cdp', 'Allow a DevTools endpoint that is not on this machine', false)
+  .action(async (opts) => {
+    // stdout carries the protocol, so anything for people goes to stderr
+    try {
+      const session = new CdpSession(opts.cdp, opts.allowRemoteCdp);
+      console.error(chalk.cyan(`locator-agent MCP server ready (Chrome at ${opts.cdp})`));
+      await new McpServer(session, { version: packageVersion() }).serve();
+      await session.close();
+    } catch (err: any) {
+      console.error(chalk.red(`Error: ${err.message}`));
+      process.exit(1);
+    }
+  });
 
 program.parse();

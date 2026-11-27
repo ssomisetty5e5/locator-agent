@@ -2,7 +2,7 @@
 
 An intelligent agent that analyzes web pages — including deep Shadow DOM trees — and generates robust, ranked locators for automation testing. Comes with three interactive web UIs: a simple analyzer, an embedded headless browser, and a **native browser mode** that connects to your own Chrome via CDP.
 
-> 📖 **New here?** The step-by-step [User Manual](docs/USER_MANUAL.md) covers every way to use LocatorAgent. A single-file HTML version is at `docs/user-manual.html` (`npm run build:manual` regenerates it). Test engineers: start with the [TE Team Guide](docs/TE_TEAM_GUIDE.md).
+> 📖 **New here?** The step-by-step [User Manual](docs/USER_MANUAL.md) covers every way to use LocatorAgent. A single-file HTML version is at `docs/user-manual.html` (`npm run build:manual` regenerates it). Test engineers: start with the [TE Team Guide](docs/TE_TEAM_GUIDE.md). Using an AI assistant with Playwright MCP? See [MCP setup](docs/MCP_SETUP.md).
 
 ---
 
@@ -22,7 +22,7 @@ An intelligent agent that analyzes web pages — including deep Shadow DOM trees
 - **3 Web UIs** — Simple URL analyzer, embedded headless browser, and native CDP browser mode
 - **Browser Extension** — Pick any element or analyze the whole page right in Chrome/Edge, with no server, and export page objects ([details](#-browser-extension-chrome--edge))
 - **CLI & REST API** — Terminal tool and HTTP endpoint for CI/CD integration
-- **230 Tests** — Unit and live-page tests covering discovery, generation, ranking, stability heuristics, shadow-DOM validation, and end-to-end analysis
+- **251 Tests** — Unit and live-page tests covering discovery, generation, ranking, stability heuristics, shadow-DOM validation, and end-to-end analysis
 
 ---
 

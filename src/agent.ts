@@ -64,6 +64,38 @@ export class LocatorAgent {
   }
 
   /**
+   * Analyze a page that is already open (for example a tab of the user's Chrome
+   * attached over CDP). Never navigates, and never closes the page or its browser.
+   */
+  async analyzePage(
+    page: Page,
+    options: Pick<AgentInput, 'includeNonInteractive' | 'maxElements'> = {},
+  ): Promise<PageAnalysis> {
+    const loaded = await this.loader.inspectPage(page);
+    const elements = this.discoverer.discover(
+      loaded.nodes,
+      options.includeNonInteractive ?? false,
+      options.maxElements ?? 200,
+    );
+
+    const elementAnalyses: ElementAnalysis[] = [];
+    for (const el of elements) {
+      elementAnalyses.push(await this.analyzer.analyze(el, this.driverFor(loaded.getContext(el.framePath))));
+    }
+
+    return {
+      source: loaded.source,
+      timestamp: new Date().toISOString(),
+      pageTitle: loaded.title,
+      totalDomElements: loaded.totalDomElements,
+      interactiveElementsFound: elements.length,
+      shadowRootsPierced: loaded.shadowRootsPierced,
+      framesAnalyzed: loaded.framesAnalyzed,
+      elements: elementAnalyses,
+    };
+  }
+
+  /**
    * Analyze a page and turn the result into a Playwright page object (TypeScript, Python or Java).
    */
   async generatePageObject(input: AgentInput, options: PageObjectOptions = {}): Promise<GeneratedPageObject> {
